@@ -112,8 +112,6 @@ rovquantR::GetDensity()
 # # dDispersal_exp
 # # ?dDispersal_exp
 # 
-# 
-# 
 # ## Inspect package vignettes
 # (vignettes <- vignette(package = 'rovquantR'))
 # for(v in vignettes$results[, 'Item'])   print(vignette(v))

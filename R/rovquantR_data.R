@@ -1,35 +1,16 @@
-#' COUNTIES
+#' REGIONS
 #' 
 #' @description
 #' These data sets describe Scandinavian administrative borders.
 #'
-#' `COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
-#' `habitatRasterResolution` and `habitatRasters` are raster objects.
-#' 
-#' @name COUNTIES
-#' @keywords datasets
-#' 
-#' @format ## `COUNTIES`
-#' A simple feature collection with 40 features and 1 field
-#' @source <https://www.nmbu.no/en/research/projects/rovquant>
-#' @examples
-#' data(COUNTIES)
-"COUNTIES"
-NULL
-
-#' REGIONS
-#' 
-#' @description
-#' These data sets describe Scandinavian counties.
-#'
-#' `COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
+#' `REGIONS` and `COUNTRIES` are simple feature (sf) objects.
 #' `habitatRasterResolution` and `habitatRasters` are raster objects.
 #' 
 #' @name REGIONS
 #' @keywords datasets
 #' 
 #' @format ## `REGIONS`
-#' A simple feature collection with 38 features and 4 fields
+#' A simple feature collection with 37 features and 4 fields
 #' @source <https://www.nmbu.no/en/research/projects/rovquant>
 #' @examples
 #' data(REGIONS)
@@ -39,9 +20,9 @@ NULL
 #' COUNTRIES
 #' 
 #' @description
-#' These data sets describe Scandinavian countries.
+#' These data sets describe Scandinavian administrative borders.
 #'
-#' `COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
+#' `REGIONS` and `COUNTRIES` are simple feature (sf) objects.
 #' `habitatRasterResolution` and `habitatRasters` are raster objects.
 #' 
 #' @name COUNTRIES
@@ -55,50 +36,12 @@ NULL
 "COUNTRIES"
 NULL
 
-#' COUNTRIESWaterHumans
-#' 
-#' @description
-#' These data sets describe Scandinavian borders.
-#'
-#' `COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
-#' `habitatRasterResolution` and `habitatRasters` are raster objects.
-#' 
-#' @name COUNTRIESWaterHumans
-#' @keywords datasets
-#' 
-#' @format ## `COUNTRIESWaterHumans`
-#' A Simple feature collection with 56 features and 10 fields
-#' @source <https://www.nmbu.no/en/research/projects/rovquant>
-#' @examples
-#' data(COUNTRIESWaterHumans)
-"COUNTRIESWaterHumans"
-NULL
-
-#' GLOBALMAP
-#' 
-#' @description
-#' These data sets describe Scandinavian countries, counties and management regions.
-#'
-#' `COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
-#' `habitatRasterResolution` and `habitatRasters` are raster objects.
-#' 
-#' @name GLOBALMAP
-#' @keywords datasets
-#' 
-#' @format ## `GLOBALMAP`
-#' A Simple feature collection with 239 features and 4 fields
-#' @source <https://www.nmbu.no/en/research/projects/rovquant>
-#' @examples
-#' data(GLOBALMAP)
-"GLOBALMAP"
-NULL
-
 #' habitatRasters
 #' 
 #' @description
-#' These data sets describe Scandinavian countries, counties and management regions.
+#' These data sets describe Scandinavian administrative borders.
 #'
-#' `COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
+#' `REGIONS` and `COUNTRIES` are simple feature (sf) objects.
 #' `habitatRasterResolution` and `habitatRasters` are raster objects.
 #' 
 #' @name habitatRasters
@@ -115,9 +58,9 @@ NULL
 #' habitatRasterResolution
 #' 
 #' @description
-#' These data sets describe Scandinavian countries, counties and management regions.
+#' These data sets describe Scandinavian administrative borders.
 #'
-#' `COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
+#' `REGIONS` and `COUNTRIES` are simple feature (sf) objects.
 #' `habitatRasterResolution` and `habitatRasters` are raster objects.
 #' 
 #' @name habitatRasterResolution

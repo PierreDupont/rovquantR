@@ -424,6 +424,15 @@ load(file.path(dir.dropbox, "DATA/GISData/spatialDomain/HabitatAllResolutionsNew
 # 
 # load(file.path(working.dir,"Figure","CICounties.RData"))
 
+
+#TOTAL
+tmp <- colSums(DensityCountriesRegions[[t]]$PosteriorRegions[c("Sweden","Norway"),])
+quantile95Tot[[t]] <- quantile(tmp, prob=c(0.0275, 0.975))
+quantile50Tot[[t]] <- quantile(tmp, prob=c(0.25, 0.75))
+
+
+
+
 ##------------------------------------------------------------------------------
 
 ##-- Save necessary data in the right folder (./data)

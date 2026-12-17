@@ -15,9 +15,9 @@ A RasterStack
 habitatRasters
 }
 \description{
-These data sets describe Scandinavian countries, counties and management regions.
+These data sets describe Scandinavian administrative borders.
 
-`COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
+`REGIONS` and `COUNTRIES` are simple feature (sf) objects.
 `habitatRasterResolution` and `habitatRasters` are raster objects.
 }
 \examples{

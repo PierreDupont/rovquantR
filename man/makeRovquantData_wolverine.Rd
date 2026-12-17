@@ -12,6 +12,8 @@ makeRovquantData_wolverine(
   aug.factor = 0.8,
   sampling.months = list(12, 1:6),
   habitat.res = 20000,
+  x.extent = NULL,
+  y.extent = NULL,
   buffer.size = 60000,
   max.move.dist = 250000,
   detector.res = 10000,

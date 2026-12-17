@@ -563,12 +563,15 @@ processRovquantOutput_wolverine_SCR <- function(
   countyNames_South <- sort(unique(factorValues(rrCounties, rrCounties[rrRegions[] %in% 3], layer=1)[,1]))
   
   rownames_Table <- c( "Total",
-                      "Norway", regionNames_NOR,
-                      "Sweden",
-                      "Norra", countyNames_North,
-                      "Mellersta", countyNames_Middle,
-                      "Södra", countyNames_South)
+                       "Norway", regionNames_NOR,
+                       "Sweden",
+                       "Norra", countyNames_North,
+                       "Mellersta", countyNames_Middle,
+                       "Södra", countyNames_South)
   
+  rownames_Table_NOR <- c( "Total",
+                           "Norway", countyNames_NOR,
+                           "Sweden", countyNames_North, countyNames_Middle, countyNames_South)
   
   ##-- Fix names for .tex table and add grey color for Norrbotten
   countyNames_North_tex <- countyNames_North
@@ -595,6 +598,14 @@ processRovquantOutput_wolverine_SCR <- function(
                            paste0("\\hspace{0.75cm}", countyNames_Middle),
                            "\\hspace{0.5cm}Södra",
                            paste0("\\hspace{0.75cm}", countyNames_South))
+  
+  rownames_Table_tex_NOR <- c("TOTAL",
+                              "\\hspace{0.25cm}NORWAY",
+                              paste0("\\hspace{0.5cm}", countyNames_NOR),
+                              "\\hspace{0.25cm}SWEDEN",
+                              paste0("\\hspace{0.5cm}", countyNames_North_tex),
+                              paste0("\\hspace{0.5cm}", countyNames_Middle),
+                              paste0("\\hspace{0.5cm}", countyNames_South))
   
   
   
@@ -680,7 +691,6 @@ processRovquantOutput_wolverine_SCR <- function(
              file = file.path(working.dir, "tables/NLastYearPerSexArea_SCR.csv"))
   #,fileEncoding = "latin1")
   
-  
   ##--  Export .tex
   row.names(NCountyEstimatesLastRegions) <- rownames_Table_tex1
   
@@ -693,6 +703,53 @@ processRovquantOutput_wolverine_SCR <- function(
         add.to.row = list( list(seq(1,nrow(NCountyEstimatesLastRegions), by = 2)),
                            "\\rowcolor[gray]{.95} "),
         file = file.path(working.dir, "tables/NLastYearPerSexArea_SCR.tex"))
+  
+  
+  
+  ## ------     5.1.3. LAST YEAR, N PER SEX PER COUNTY ------
+  
+  NCountyEstimatesLast <- matrix("", ncol = 3, nrow = length(rownames_Table_NOR))
+  row.names(NCountyEstimatesLast) <- rownames_Table_NOR
+  colnames(NCountyEstimatesLast) <- c("Females","Males","Total")
+  
+  ##-- Fill in table 
+  ##-- FEMALES
+  NCountyEstimatesLast[ ,"Females"] <- paste0(
+    round(ACdensityF$summary[rownames_Table_NOR,"mean"], digits = 1)," (",
+    round(ACdensityF$summary[rownames_Table_NOR,"95%CILow"], digits = 0),"-",
+    round(ACdensityF$summary[rownames_Table_NOR,"95%CIHigh"], digits = 0),")")
+  
+  ##-- MALES 
+  NCountyEstimatesLast[ ,"Males"] <- paste0(
+    round(ACdensityM$summary[rownames_Table_NOR,"mean"], digits = 1)," (",
+    round(ACdensityM$summary[rownames_Table_NOR,"95%CILow"], digits = 0),"-",
+    round(ACdensityM$summary[rownames_Table_NOR,"95%CIHigh"], digits = 0),")")
+  
+  ##-- TOTAL 
+  NCountyEstimatesLast[ ,"Total"] <- paste0(
+    round(ACdensity$summary[rownames_Table_NOR,"mean"], digits = 1)," (",
+    round(ACdensity$summary[rownames_Table_NOR,"95%CILow"], digits = 0),"-",
+    round(ACdensity$summary[rownames_Table_NOR,"95%CIHigh"], digits = 0),")")
+  
+  
+  ##-- Export .csv
+  write.csv( NCountyEstimatesLast,
+             file = file.path(working.dir, "tables/N_LastYearPerSex_county_SCR.csv"))
+  #,fileEncoding = "latin1")
+  
+  ##-- Fix row names
+  row.names(NCountyEstimatesLast) <- rownames_Table_tex_NOR
+  
+  ##-- Export .tex 
+  print(xtable( NCountyEstimatesLast,
+                type = "latex",
+                align = paste(c("l",rep("c",ncol(NCountyEstimatesLastRegions))), collapse = "")),
+        sanitize.text.function = function(x){x},
+        # scalebox = .8,
+        floating = FALSE,
+        add.to.row = list(list(seq(1,nrow(NCountyEstimatesLastRegions), by = 2)),
+                          "\\rowcolor[gray]{.95} "),
+        file = file.path(working.dir, "tables/N_LastYearPerSex_county_SCR.tex"))
   
   
   

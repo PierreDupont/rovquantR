@@ -197,7 +197,7 @@ makeRovquantData <- function(
       path = file.path(working.dir,"data"),
       pattern = "CleanData_wolverine")
 
-    ## Check if we need SCR or OPSCR inpur format
+    ## Check if we need SCR or OPSCR input format
     if( length(years) == 1){
       ##-- Prepare the data
       out <- makeRovquantData_wolverine_SCR(

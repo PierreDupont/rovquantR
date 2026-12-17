@@ -11,7 +11,8 @@ plotQuantiles(
   quantiles = c(0.0275, 0.975),
   quantiles2 = c(0.25, 0.75),
   col = adjustcolor("firebrick3", 0.5),
-  add.star = FALSE
+  add.star = FALSE,
+  calc.quantiles = TRUE
 )
 }
 \arguments{

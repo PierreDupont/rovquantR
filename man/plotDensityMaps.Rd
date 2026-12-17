@@ -19,8 +19,9 @@ plotDensityMaps(
   x.names = NULL,
   y.names = NULL,
   caption = NULL,
+  cex.caption = 1,
   export.raster = TRUE,
-  name = "UD_Density"
+  name = "Density"
 )
 }
 \arguments{
@@ -44,9 +45,9 @@ Note that the extent and resolution of this raster must match the extent and res
 
 \item{labels}{(optional) A \code{list} of labels to be displayed with the density maps. Typically, country-specific credible intervals of population abundance estimates.}
 
-\item{x.labels}{(optional) A \code{numeric} vector of values between 0 and 1, one value for each item in the \code{labels} list, denoting the relative position(s) of labels along the x-axis.}
+\item{x.labels, y.labels}{(optional) \code{numeric} values between 0 and 1, one value for each item in the \code{labels} list, denoting the relative position(s) of labels along the x- and y-axes.}
 
-\item{y.labels}{(optional) A \code{numeric} vector of values between 0 and 1, one value for each item in the \code{labels} list, denoting the relative position(s) of labels along the y-axes.}
+\item{x.names, y.names}{(optional) \code{numeric} values between 0 and 1 denoting the relative position(s) of names (usually years) along the x- and y-axes.}
 
 \item{caption}{(optional) A \code{numeric} vector with the boundaries of the credible interval for the population size estimates to be displayed (only used with \code{type = "summary"}).}
 
@@ -55,7 +56,7 @@ Note that the extent and resolution of this raster must match the extent and res
 \item{name}{A \code{character} string with the name to be used when saving .png and .tif files.}
 }
 \value{
-This function prints out \code{.png} image of density maps in the specified folder.
+This function prints out \code{.png} image of density maps in the specified folder, and optionally saves the corresponding \code{.tif} raster files.
 }
 \description{
 Function to plot (and print as \code{.pdf} files) population density maps from SCR or OPSCR models.

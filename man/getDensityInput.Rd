@@ -4,7 +4,7 @@
 \alias{getDensityInput}
 \title{Density objects preparation}
 \usage{
-getDensityInput(regions, habitat, s = NULL, plot.check = TRUE)
+getDensityInput(regions, habitat, s = NULL, sigma = NULL, plot.check = FALSE)
 }
 \arguments{
 \item{regions}{Raster of the region(s) for which density will be calculated, 

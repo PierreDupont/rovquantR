@@ -39,7 +39,7 @@ collectMCMCbites(
   thin2 = NULL,
   pattern = "mcmcSamples",
   param.omit = NULL,
-  progress.bar = T
+  progress.bar = TRUE
 )
 
 getStateVariableNames(samplerDef)

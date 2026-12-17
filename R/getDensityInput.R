@@ -38,126 +38,169 @@ getDensityInput <- function(
     regions, 
     habitat,
     s = NULL,
-    plot.check = TRUE
+    sigma = NULL,
+    plot.check = FALSE
 ){
   
-  ##-- 1. If a raster is provided as input, use its resolution.
-  ##-- Else, turn spatial object 'regions' into a raster with the desired 
-  ##-- output resolution.
-  # if(class(regions) %in% c("RasterLayer", "RasterStack", "RasterBrick")){
-  #   regions.r <- regions
-  #   resolution <- res(regions.r)
-  # } else {
-  #   regions.r <- raster(extent(regions), resolution = resolution)
-  #   regions.r <- rasterize(regions, regions.r)
-  # }
+  ##-- 0. Check the list of extraction rasters
+  
+  if(!inherits(regions,"list")){ regions <- list(regions) }
+  if(length(regions) > 1){
+    checkRegions <- all(unlist(lapply(2:length(regions),
+                                  function(r){
+                                    compareRaster( regions[[1]], regions[[r]],
+                                                   extent = TRUE,
+                                                   rowcol = TRUE,
+                                                   crs = TRUE,
+                                                   stopiffalse = FALSE)
+                                  })))
+    if(!checkRegions){
+      stop("All rasters in the 'regions' list must have matching extent and resolution")
+    }
+  }
+  resolution <- raster::res(regions[[1]])
+  
+  
   
   ##-- 1. Change the resolution of the habitat raster to the desired output resolution.
-  if(sum(res(habitat) > res(regions))){
-    habitat <- raster::disaggregate(habitat, fact = res(habitat)/res(regions))
+  
+  if(sum(res(habitat) > resolution)){
+    habitat <- raster::disaggregate(habitat, fact = res(habitat)/resolution)
   } else {
-    habitat <- raster::aggregate(habitat, fact = res(habitat)/res(regions))
+    habitat <- raster::aggregate(habitat, fact = res(habitat)/resolution)
   }
   
   
+  
   ##-- 2. Crop the habitat raster to the extent of the region of interest
-  habitat <- raster::crop(habitat, extent(regions))
+  
+  habitat <- raster::crop(habitat, extent(regions[[1]]))
   
   
   ##-- 3. Check if all the cells in the 'regions' raster are 
   ##-- considered as suitable habitat in the 'habitat' raster
+  
   habitat[habitat[] == 0] <- NA
-  # regions.r <- resample(regions.r, habitat, method = "ngb")
-  if(any(!is.na(regions[]) & is.na(habitat[]))){
+  if(any(!is.na(regions[[1]][]) & is.na(habitat[]))){
     warning("Some cells from the 'regions' raster are not considered as suitable habitat")
   }
   
   if(plot.check){
-    probCells <- habitat
-    probCells[] <- NA
-    probCells[!is.na(regions[]) & is.na(habitat[])] <- 1
-    plot(habitat, col = "gray60", legend = F) 
-    plot(regions, add = T, legend = F)
-    plot(probCells, add = T, col = adjustcolor("red", alpha.f = 0.7), legend = F)
+    for(r in 1:length(regions)){
+      probCells <- habitat
+      probCells[] <- NA
+      probCells[!is.na(regions[[r]][]) & is.na(habitat[])] <- 1
+      plot(habitat, col = "gray60", legend = F) 
+      plot(regions[[r]], add = T, legend = F)
+      plot(probCells, add = T, col = adjustcolor("red", alpha.f = 0.7), legend = F)
+    }#r
   }
   
   
-  ##-- 4. Combine 'habitat' and 'regions' rasters   
-  ##-- in the current version, all regions cells not in the habitat are discarded.
-  ##-- this means no density will be calculated for these cells later on.
-  regions[is.na(regions[])] <- 0
-  newRaster <- habitat + regions - 1
   
+  ##-- 4. Create matrix of binary indicators per region
   
-  ##-- 5. Create a matrix of regions binary indicators
-  ## (rows == number of distinct regions ; columns == habitat raster cells)
-  regionsNames <- sort(unique(stats::na.omit(newRaster[])))
-  regionsNames <- regionsNames[regionsNames > 0]
-  regions.rgmx <- do.call(rbind, lapply(regionsNames, function(x)newRaster[] == x))
-  regions.rgmx[is.na(regions.rgmx)] <- 0
-  if(is.factor(regions)){##
-    row.names(regions.rgmx) <- raster::factorValues(regions, regionsNames)[,1]
-  }else{
-    row.names(regions.rgmx) <- regionsNames
+  regions.rgmx <- newRaster <- list()
+  for(r in 1:length(regions)){
+    
+    ##-- 4.1. Combine 'habitat' and 'regions' rasters   
+    ##-- in the current version, all regions cells not in the habitat are discarded.
+    ##-- this means no density will be calculated for these cells later on.
+    regions[[r]][is.na(regions[[r]][])] <- 0
+    newRaster[[r]] <- habitat + regions[[r]] - 1
+    
+    ##-- 4.2. Create a matrix of regions binary indicators
+    ## (rows == number of distinct regions ; columns == habitat raster cells)
+    regionsNames <- sort(unique(stats::na.omit(newRaster[[r]][])))
+    regionsNames <- regionsNames[regionsNames > 0]
+    regions.rgmx[[r]] <- do.call(rbind, lapply(regionsNames, function(x)newRaster[[r]][] %in% x))
+    regions.rgmx[[r]][is.na(regions.rgmx[[r]])] <- 0
+    if(is.factor(regions[[r]])){
+      row.names(regions.rgmx[[r]]) <- raster::factorValues(regions[[r]], regionsNames)[ ,1]
+    } else {
+      row.names(regions.rgmx[[r]]) <- regionsNames
+    }
+    
+    ##-- Identify which cells are habitat
+    isHabitat <- which(!is.na(newRaster[[r]][]))
+    
+    ##-- Keep only habitat cells  
+    regions.rgmx[[r]] <- regions.rgmx[[r]][ ,isHabitat]
+    
+    ##-- Force region.rgmx to be a matrix. 
+    if(is.null(dim(regions.rgmx[[r]]))){
+      regions.rgmx[[r]] <- matrix(regions.rgmx[[r]], nrow = 1)
+      rownames(regions.rgmx[[r]]) <- regionsNames
+    }
+  }#r
+  
+  ##-- Combine multiple matrices into one
+  regions.rgmx <- do.call(rbind, regions.rgmx)
+  
+  ##-- Combine rasters in a stack if necessary
+  if(length(newRaster) == 1){
+    newRaster <- newRaster[[1]]
+  } else {
+    newRaster <- raster::stack(newRaster)
   }
+   
   
-  ##-- Identify which cells are habitat
-  isHabitat <- which(!is.na(newRaster[]))
-  ##-- Keep only habitat cells  
-  regions.rgmx <- regions.rgmx[ ,isHabitat]
   
-  ##-- Force region.rgmx to be a matrix. 
-  if(is.null(dim(regions.rgmx))){
-    regions.rgmx <-  matrix(regions.rgmx, nrow = 1)
-    rownames(regions.rgmx) <- regionsNames
-  }
+  ##-- 5. Create a matrix of habitat cell IDs
   
-  ##-- 6. Create a matrix of habitat cell IDs
   cellIDs <- rep(NA, ncell(habitat))
   cellIDs[isHabitat] <- 1:length(isHabitat)
   habitat.id <- matrix( data = cellIDs,
-                        nrow = dim(regions)[1],
-                        ncol = dim(regions)[2],
+                        nrow = dim(regions[[1]])[1],
+                        ncol = dim(regions[[1]])[2],
                         byrow = TRUE)
   
-  ##-- 7. Retrieve habitat x and y center
   
   
-  ##-- 8. Rescale activity center x- and y- coordinates
+  ##-- 6. Rescale activity center x- and y- coordinates
+  
   if(!is.null(s)){
-    rescaled_s <- nimbleSCR::scaleCoordsToHabitatGrid( coordsData = s,
-                                                       coordsHabitatGridCenter = coordinates(regions),
-                                                       scaleToGrid = T)
+    rescaled_s <- nimbleSCR::scaleCoordsToHabitatGrid( 
+      coordsData = s,
+      coordsHabitatGridCenter = coordinates(regions[[1]]),
+      scaleToGrid = T)
     
-    
+    ##-- Split into x- and y-coordinate objects
     whereXY <- which(unlist(lapply(dimnames(rescaled_s$coordsDataScaled), function(x)any(x %in% c("x","y")))))
     split_s <- asplit(rescaled_s$coordsDataScaled, MARGIN = whereXY)
     
-    output <- list( regions.r = newRaster,
-                    habitat.id = habitat.id,
-                    habitat.xy = rescaled_s$coordsHabitatGridCenterScaled[isHabitat,],
-                    regions.rgmx = regions.rgmx,
-                    sx = split_s$x,
-                    sy = split_s$y)
+    ##-- output list
+    output <- list( "regions.r" = newRaster,
+                    "regions.rgmx" = regions.rgmx,
+                    "habitat.id" = habitat.id,
+                    "habitat.xy" = rescaled_s$coordsHabitatGridCenterScaled[isHabitat, ],
+                    "sx" = split_s$x,
+                    "sy" = split_s$y)
     
-  }else{
-    rescaled_hab <- nimbleSCR::scaleCoordsToHabitatGrid( coordsData = coordinates(regions),
-                                                         coordsHabitatGridCenter = coordinates(regions),
-                                                         scaleToGrid = T)$coordsHabitatGridCenterScaled
+  } else {
+    rescaled_hab <- nimbleSCR::scaleCoordsToHabitatGrid( 
+      coordsData = coordinates(regions),
+      coordsHabitatGridCenter = coordinates(regions),
+      scaleToGrid = T)$coordsHabitatGridCenterScaled
     
     habitat.xy  <- rescaled_hab[isHabitat,]
     
-    rescaled_s <- nimbleSCR::scaleCoordsToHabitatGrid( coordsData = s,
-                                                       coordsHabitatGridCenter = coordinates(regions),
-                                                       scaleToGrid = T)$coordsDataScaled
-    
-    output <- list( regions.r = newRaster,
-                    habitat.id = habitat.id,
-                    regions.rgmx = regions.rgmx,
-                    habitat.xy = habitat.xy)
-    
+    output <- list( "regions.r" = newRaster,
+                    "regions.rgmx" = regions.rgmx,
+                    "habitat.id" = habitat.id,
+                    "habitat.xy" = habitat.xy)
   }
   
-  ##-- 9. OUTPUT LIST
+  
+  
+  ##-- 7. Rescale sigma to the raster resolution
+  
+  if(!is.null(sigma)){
+    output <- append(output, list("sigma" = sigma/resolution))
+  }
+  
+  
+  ##-- 8. Output list
+  
   return(output)
 }

@@ -6,7 +6,7 @@
 \title{REGIONS}
 \format{
 ## `REGIONS`
-A simple feature collection with 38 features and 4 fields
+A simple feature collection with 37 features and 4 fields
 }
 \source{
 <https://www.nmbu.no/en/research/projects/rovquant>
@@ -15,9 +15,9 @@ A simple feature collection with 38 features and 4 fields
 REGIONS
 }
 \description{
-These data sets describe Scandinavian counties.
+These data sets describe Scandinavian administrative borders.
 
-`COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
+`REGIONS` and `COUNTRIES` are simple feature (sf) objects.
 `habitatRasterResolution` and `habitatRasters` are raster objects.
 }
 \examples{

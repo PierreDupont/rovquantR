@@ -15,9 +15,9 @@ A simple feature collection with 2 features and 1 field
 COUNTRIES
 }
 \description{
-These data sets describe Scandinavian countries.
+These data sets describe Scandinavian administrative borders.
 
-`COUNTIES`, `REGIONS`, `COUNTRIES`, `COUNTRIESWaterHumans` and `GLOBALMAP` are simple feature (sf) objects.
+`REGIONS` and `COUNTRIES` are simple feature (sf) objects.
 `habitatRasterResolution` and `habitatRasters` are raster objects.
 }
 \examples{
